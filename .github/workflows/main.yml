@@ -1,4 +1,5 @@
 
+
 name: Build REP CULTURE Android APK
 
 on:
@@ -14,7 +15,7 @@ jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
       - name: Checkout repository
@@ -31,9 +32,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
         run: |
-          sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install dependencies
         run: |
@@ -49,9 +53,12 @@ jobs:
       - name: Prepare Android application
         run: npm run android:prepare
 
+      - name: Grant Gradle permission
+        run: chmod +x android/gradlew
+
       - name: Build Android APK
         working-directory: android
-        run: bash gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: Collect APK
         run: |
