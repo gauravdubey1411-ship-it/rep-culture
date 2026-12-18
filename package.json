@@ -1,0 +1,30 @@
+{
+  "name": "rep-culture",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test tests/*.test.mjs",
+    "cap:sync": "npm run build && npm run android:prepare",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run test && npm run typecheck && npm run build",
+    "android:prepare": "node scripts/prepare-android.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "lucide-react": "0.460.0",
+    "@supabase/supabase-js": "2.49.4",
+    "@capacitor/core": "6.2.0",
+    "@capacitor/android": "6.2.0"
+  },
+  "devDependencies": {
+    "vite": "5.4.10",
+    "@capacitor/cli": "6.2.0",
+    "typescript": "5.6.3",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1"
+  }
+}

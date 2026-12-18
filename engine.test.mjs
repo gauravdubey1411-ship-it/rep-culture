@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {exercises,splits,schedule,recommend,volume,swaps,readiness,ramp} from '../src/engine.mjs';
+test('ten unique splits reference real exercises',()=>{assert.equal(splits.length,10);assert.equal(new Set(splits.map(s=>s.id)).size,10);for(const s of splits)for(const d of s.days)for(const id of d.ids)assert.ok(exercises.some(e=>e.id===id),id);});
+test('calendar rotates sessions on chosen weekdays',()=>{const days=splits[2].days;assert.equal(schedule('2026-12-14','2026-12-14',days,[1,3,5]).name,'Push');assert.equal(schedule('2026-12-15','2026-12-14',days,[1,3,5]),null);assert.equal(schedule('2026-12-16','2026-12-14',days,[1,3,5]).name,'Pull');assert.equal(schedule('2026-12-18','2026-12-14',days,[1,3,5]).name,'Legs');});
+test('progression adds exactly one equipment increment',()=>{const s={load:20,reps:12,rir:1};const r=recommend([s,s,s],2.5);assert.equal(r.load,22.5);assert.equal(r.reps,8);});
+test('progression holds load and adds one rep',()=>{const r=recommend([{load:20,reps:9,rir:2}]);assert.equal(r.load,20);assert.equal(r.reps,10);});
+test('fatigue rule prevents progression',()=>{const r=recommend([{load:20,reps:7,rir:0}]);assert.equal(r.load,20);assert.equal(r.reps,7);});
+test('fractional muscle volume counts completed sets only',()=>{const v=volume([{id:'bench',sets:[{done:true},{done:false}]}]);assert.equal(v.Chest,1);assert.equal(v.Triceps,.5);});
+test('equipment swaps match movement and available equipment',()=>{const e=exercises.find(e=>e.id==='bench');const s=swaps(e,exercises,['Dumbbells']);assert.ok(s.length);assert.ok(s.every(x=>x.pattern===e.pattern&&x.equipment==='Dumbbells'));});
+test('readiness and layoff rules cap volume',()=>{assert.equal(readiness(5,2),2);assert.deepEqual(ramp(14),{factor:.8,sets:2});});
